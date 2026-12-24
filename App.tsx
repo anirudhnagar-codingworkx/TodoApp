@@ -11,18 +11,25 @@ import {
   SafeAreaProvider,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { figures } from './src/assets';
+import { RenderTodo } from './src/modules/todo/components/renderTodo';
+import { Header } from './src/modules/todo/components/Header';
+export interface Todo{
+  id: string,
+  title: string,
+  description: string
+}
 
 function App() {
-  const [todos,setTodos] = useState([]);
+  const [todos,setTodos] = useState<Todo[]>([]);
   const [title,setTitle] = useState('');
   const [description,setDescription] = useState('');
   const [editing,setEditing] = useState(null);
-  const [remaining,setRemaining] = useState(0);
+  const [remaining,setRemaining] = useState(5);
   const [checkedId,setCheckedId] = useState(null);
 
-  function onSave(){
+  const onSave = useCallback(()=>{
     if (!title.trim()) return;
 
     if(editing){
@@ -38,24 +45,30 @@ function App() {
         title: title.trim(),
         description: description.trim()
       }
+      console.log(newTodo)
       setTodos((prev)=>[newTodo,...prev]);
     }
     setTitle('');
     setDescription('');
-  }
-  function onEdit(item){
+  },[title,editing])
+
+  const onCheck = useCallback((id)=>{
+    setCheckedId((prev)=>prev===id?null:id)
+  },[])
+
+  const onEdit = useCallback((item)=>{
     setEditing(item.id);
     setTitle(item.title);
     setDescription(item.description);
-  }
+  },[])
 
-  function onCancelEdit(){
+  const onCancelEdit = useCallback(()=>{
     setEditing(null);
     setTitle('');
     setDescription('');
-  }
+  },[])
 
-  function onDelete(item){
+  const onDelete = useCallback((item)=>{
     setTodos((prev)=>
       prev.filter((todo)=>
         todo.id!==item.id
@@ -64,34 +77,18 @@ function App() {
     if(editing===item.id){
       onCancelEdit();
     }
-  }
-  function renderTodo({item}){
+  },[editing,onCancelEdit])
+  const renderItem =useCallback(({item}:{item:Todo})=>{
     return(
-      <View style={styles.todoCard}>
-        <Pressable onPress={()=>setCheckedId(item.id)} style={styles.todoStats}>
-          <View style={styles.checkBoxContainer}>
-            <View style={[styles.checkBox,{backgroundColor: checkedId===item.id?'#4169E1':'#FFFFFF'}]}></View>
-          </View>
-          <View style={styles.todo}>
-            <View style={styles.todoHeading}>
-              <Text style={styles.todoHeadingText}>{item.title}</Text>
-            </View>
-            <View style={styles.todoDescription}>
-              <Text style={styles.todoDescriptionText}>{item.description}</Text>
-            </View>
-          </View>
-        </Pressable>
-        <View style={styles.todoTools}>
-          <Pressable style={styles.editButton} onPress={()=>onEdit(item)}>
-            <Image source={figures.editIcon} style={styles.editButton}/>
-          </Pressable>
-          <Pressable style={styles.deleteButton} onPress={()=>onDelete(item)}>
-            <Image source={figures.deleteIcon} style={styles.deleteButton}/>
-          </Pressable>
-        </View>
-      </View>
+      <RenderTodo 
+      item = {item}
+      onEdit = {onEdit}
+      onDelete = {onDelete}
+      checkedId = {checkedId}
+      onCheck = {onCheck}
+      />
     )
-  }
+  },[checkedId,onDelete,onCheck,onEdit])
   
   
   return (
@@ -99,7 +96,7 @@ function App() {
       <View
       style={styles.container}
       >
-        <View
+        {/*<View
         style={styles.header}
         >
           <View style={styles.headerContainer1}>
@@ -114,7 +111,8 @@ function App() {
             <Text style={styles.headerText2}>Stay Organized and Get Things Done.</Text>
           </View>
 
-        </View>
+        </View>*/}
+        <Header remaining={remaining} />
         <View 
         style={styles.mainContent}
         >
@@ -152,7 +150,7 @@ function App() {
           <View style={styles.todoList}>
             <FlatList
              data={todos}
-             renderItem={renderTodo}
+             renderItem={renderItem}
              keyExtractor= {item => item.id}
              />
           </View>
@@ -223,7 +221,7 @@ function App() {
 //   );
 // }
 
-const styles = StyleSheet.create({
+export const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor:'white',
@@ -495,7 +493,8 @@ const styles = StyleSheet.create({
   },
   deleteButton:{
     width: 18,
-    height: 18
+    height: 18,
+    resizeMode: 'contain'
   }
 });
 
@@ -513,3 +512,6 @@ export default App;
 // 5. edit
 
 // CRUD
+// call, bind , apply
+// useCallback for every inline fun
+// break into componenets and use memo
