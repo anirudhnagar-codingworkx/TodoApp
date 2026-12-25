@@ -177,11 +177,11 @@ function Listing() {
 export default Listing
 
 
-1. push vs navigate
-2. fetch vs axios
-3. interceptors in axios
-4. benefits of axios over fetch
-5. bottomtab navigation
-6. drawer navigation 
-7. 
+// 1. push vs navigate
+// 2. fetch vs axios
+// 3. interceptors in axios
+// 4. benefits of axios over fetch
+// 5. bottomtab navigation
+// 6. drawer navigation 
+// 7. 
 
